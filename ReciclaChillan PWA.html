@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ReciclaChillán"/>
+<meta name="theme-color" content="#052e16"/>
+<title>ReciclaChillán</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;background:#f0fdf4;overscroll-behavior:none;height:100vh;overflow:hidden}
+#app{height:100vh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+#screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:90px}
+::-webkit-scrollbar{display:none}
+.header{background:#052e16;border-radius:0 0 28px 28px;padding:52px 20px 24px;color:white;position:relative;overflow:hidden;flex-shrink:0}
+.header::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(74,222,128,.07)}
+.h-icon{font-size:36px;margin-bottom:6px}
+.h-title{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.h-sub{font-size:11px;opacity:.5;margin-top:4px}
+.gps-btn{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:7px 14px;color:white;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.gps-btn.on{background:rgba(74,222,128,.15)}
+.pad{padding:14px}
+.search{width:100%;padding:11px 14px;border-radius:14px;border:2px solid #bbf7d0;background:white;font-size:14px;margin-bottom:10px;outline:none;font-family:inherit}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex-shrink:0;padding:5px 13px;border-radius:20px;border:2px solid #bbf7d0;background:white;color:#6b7280;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:#052e16;border-color:#052e16;color:white}
+.label{font-size:11px;color:#6b7280;font-weight:700;margin-bottom:10px}
+.card{background:white;border-radius:18px;padding:15px;margin-bottom:10px;box-shadow:0 2px 10px rgba(5,46,26,.07);cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.card.sel{border-color:#052e16}
+.card-row{display:flex;justify-content:space-between;align-items:flex-start}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
+.card-name{font-size:14px;font-weight:900;color:#0d2b1a;margin-bottom:2px;line-height:1.2}
+.card-meta{font-size:11px;color:#6b7280;margin-bottom:1px}
+.mats{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mat{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.detail{background:#052e16;border-radius:20px;padding:18px;margin-bottom:12px;color:white}
+.det-dist{font-size:12px;font-weight:900;color:#4ade80;margin-bottom:5px}
+.det-name{font-size:17px;font-weight:900;margin-bottom:4px;line-height:1.2}
+.det-meta{font-size:12px;opacity:.75;margin-bottom:2px}
+.det-mats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.det-mat{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:white}
+.maps-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#1d4ed8;color:white;border-radius:12px;padding:12px;text-decoration:none;font-weight:800;font-size:13px}
+.close-btn{background:rgba(255,255,255,.15);border:none;color:white;border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer;flex-shrink:0}
+.section{background:white;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(5,46,26,.07)}
+.sec-title{font-size:15px;font-weight:900;color:#052e16;margin-bottom:14px}
+.btn-primary{width:100%;background:#052e16;color:white;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}
+.impact-row{display:flex;align-items:center;gap:12px;padding:14px;background:#f0fdf4;border-radius:14px;margin-bottom:9px;border-left:5px solid}
+.city-input-row{display:flex;gap:8px;margin-bottom:10px}
+.city-input{flex:1;padding:10px 13px;border-radius:12px;border:none;font-size:13px;outline:none;font-family:inherit}
+.city-search-btn{background:#16a34a;color:white;border:none;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer;font-weight:900;flex-shrink:0;font-family:inherit}
+.quick-cities{display:flex;flex-wrap:wrap;gap:6px}
+.qcity{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:white;border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.city-panel{background:#052e16;border-radius:20px;padding:18px;margin-bottom:14px;color:white}
+.city-label{font-size:14px;font-weight:900;color:#4ade80;margin-bottom:12px}
+.kg-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.kg-input{width:68px;padding:8px;border-radius:10px;border:2px solid #bbf7d0;text-align:center;font-size:13px;font-weight:700;outline:none;background:#f0fdf4;font-family:inherit}
+.trips-circle{width:86px;height:86px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:3px solid #16a34a}
+.trips-num{font-size:34px;font-weight:900;color:#052e16}
+.progress-bar{height:9px;background:#bbf7d0;border-radius:9px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:#16a34a;border-radius:9px;transition:width .5s}
+.trip-btns{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.trip-btn{flex-shrink:0;background:#052e16;color:#4ade80;border:none;border-radius:20px;padding:8px 13px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
+.logros-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.logro-card{background:white;border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(5,46,26,.07);transition:opacity .3s}
+.hist-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0fdf4}
+.hist-row:last-child{border-bottom:none}
+.sub-tabs{display:flex;gap:6px;background:white;border-radius:14px;padding:5px;margin-bottom:14px;box-shadow:0 2px 8px rgba(5,46,26,.06)}
+.sub-tab{flex:1;padding:8px 2px;border-radius:10px;border:none;background:transparent;color:#6b7280;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.3}
+.sub-tab.on{background:#052e16;color:white}
+.faq-card{background:white;border-radius:16px;padding:16px;margin-bottom:9px;box-shadow:0 2px 6px rgba(5,46,26,.06);cursor:pointer}
+.faq-q{font-size:13px;font-weight:800;color:#052e16;flex:1;line-height:1.4}
+.faq-a{margin-top:10px;padding-top:10px;border-top:1px solid #f0fdf4;font-size:12px;color:#374151;line-height:1.7}
+.rr-card{display:flex;gap:12px;align-items:center;background:#f0fdf4;border-radius:12px;padding:12px;margin-bottom:9px}
+.impact-check{width:22px;height:22px;border-radius:11px;background:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:white;font-weight:800}
+.tabbar-wrap{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;padding:6px 14px 20px;background:linear-gradient(to top,#f0fdf4 70%,transparent)}
+.tabbar{display:flex;background:#052e16;border-radius:26px;padding:5px;box-shadow:0 -4px 28px rgba(5,46,26,.45)}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:20px;border:none;background:transparent;color:rgba(255,255,255,.38);cursor:pointer;transition:all .2s;font-family:inherit}
+.tab-btn.on{background:#16a34a;color:white}
+.tab-icon{font-size:17px;transition:font-size .2s}
+.tab-btn.on .tab-icon{font-size:21px}
+.tab-label{font-size:9px;font-weight:800;letter-spacing:.2px}
+.linear-card{border-radius:14px;padding:13px;border-left:4px solid}
+.reset-btn{width:100%;background:white;color:#ef4444;border:2px solid #fecaca;border-radius:12px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit}
+.no-results{text-align:center;padding:32px;color:#6b7280}
+.osm-card{background:white;border-radius:16px;padding:14px;margin-bottom:9px;box-shadow:0 2px 8px rgba(5,46,26,.07)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header" id="header">
+    <div class="h-icon" id="h-icon">♻️</div>
+    <div class="h-title" id="h-title">Puntos de Reciclaje</div>
+    <div class="h-sub" id="h-sub">64 puntos verificados · Chillán</div>
+    <button class="gps-btn" id="gps-btn" onclick="getGPS()">📍 Activar GPS para distancias exactas</button>
+  </div>
+  <div id="screen"></div>
+  <div class="tabbar-wrap">
+    <div class="tabbar">
+      <button class="tab-btn on" onclick="setTab('puntos')" id="tb-puntos"><span class="tab-icon">📍</span><span class="tab-label">Puntos</span></button>
+      <button class="tab-btn" onclick="setTab('buscar')" id="tb-buscar"><span class="tab-icon">🌍</span><span class="tab-label">Buscar</span></button>
+      <button class="tab-btn" onclick="setTab('calcular')" id="tb-calcular"><span class="tab-icon">🧮</span><span class="tab-label">Calcular</span></button>
+      <button class="tab-btn" onclick="setTab('logros')" id="tb-logros"><span class="tab-icon">🏆</span><span class="tab-label">Logros</span></button>
+      <button class="tab-btn" onclick="setTab('aprende')" id="tb-aprende"><span class="tab-icon">📚</span><span class="tab-label">Aprende</span></button>
+    </div>
+  </div>
+</div>
+<script>
+const MC={Plástico:"#3b82f6",Vidrio:"#10b981",Papel:"#f59e0b",Cartón:"#d97706",Latas:"#6b7280",Pilas:"#ef4444",Aceite:"#8b5cf6",Metales:"#475569",Tetrapack:"#7c3aed",Ropa:"#ec4899"};
+const TC={municipal:{bg:"#dcfce7",c:"#166534",l:"Municipal"},empresa:{bg:"#dbeafe",c:"#1e40af",l:"Empresa"},"institución":{bg:"#fef9c3",c:"#854d0e",l:"Institución"},reciclador:{bg:"#fce7f3",c:"#9d174d",l:"Reciclador"}};
+
+const PUNTOS=[
+  {id:1,lat:-36.5989,lon:-72.1027,name:"Punto Limpio Municipal",address:"Prolongación Arturo Prat #153",materials:["Papel","Cartón","Plástico","Vidrio","Latas","Pilas","Aceite"],hours:"Mar–Dom 9:00–18:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:2,lat:-36.6198,lon:-72.0876,name:"Punto Limpio Outlet Vivo",address:"Av. Vicente Méndez #1545",materials:["Papel","Cartón","Plástico","Metales","Vidrio"],hours:"Lun–Vie 10:00–18:30 / Sáb 9:00–16:30",type:"empresa",actor:"Outlet Vivo Chillán"},
+  {id:3,lat:-36.6025,lon:-72.0913,name:"Punto Verde Parque Oriente",address:"Parque Oriente, Chillán",materials:["Papel","Cartón","Latas","Plástico","Aceite"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:4,lat:-36.5876,lon:-72.1098,name:"Punto Verde Quilamapu",address:"Complejo Deportivo Quilamapu",materials:["Papel","Cartón","Latas","Plástico","Aceite"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:5,lat:-36.6289,lon:-72.1167,name:"Punto Verde El Monito",address:"Antártica Chilena #1535",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:6,lat:-36.6176,lon:-72.1198,name:"Punto Verde Gotitas de Amor",address:"Pasaje Maullín #1079, Villa Chiloé",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:7,lat:-36.6312,lon:-72.0934,name:"Punto Verde Marta Colvin",address:"Reloncaví #1250",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:8,lat:-36.6067,lon:-72.1023,name:"Punto Verde CCP San Rafael",address:"Bulnes #753",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:9,lat:-36.5934,lon:-72.1056,name:"Punto Verde Mi Pequeña Lunita",address:"Matucana #990",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:10,lat:-36.6512,lon:-72.4123,name:"Punto Verde Cesfam Quinchamalí",address:"Camino Real s/n, Quinchamalí",materials:["Papel","Cartón","Latas","Pilas","Plástico"],hours:"Lun–Vie 8:00–17:00",type:"institución",actor:"Cesfam Quinchamalí"},
+  {id:11,lat:-36.6234,lon:-72.1234,name:"Punto Verde Libertador",address:"Av. Real Audiencia #1105",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:12,lat:-36.5923,lon:-72.0934,name:"Cesfam Isabel Riquelme",address:"Los Batallones #1523",materials:["Papel","Cartón","Latas","Pilas","Plástico"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Isabel Riquelme"},
+  {id:13,lat:-36.6023,lon:-72.0789,name:"Punto Verde Ramón Vinay",address:"Humapalca #1960",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:14,lat:-36.6445,lon:-72.1123,name:"Escuela El Tejar",address:"Av. El Tejar #127",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Escuela El Tejar"},
+  {id:15,lat:-36.6156,lon:-72.0934,name:"Cesfam Los Alpes",address:"Sector Los Alpes, Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Los Alpes"},
+  {id:16,lat:-36.6067,lon:-72.1012,name:"Hospital Herminda Martin",address:"Francisco Ramírez #10",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–17:00",type:"institución",actor:"Hospital Herminda Martin"},
+  {id:17,lat:-36.6089,lon:-72.1045,name:"Liceo República de Italia",address:"Chillán Centro",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Liceo República de Italia"},
+  {id:18,lat:-36.6067,lon:-72.1034,name:"Municipalidad de Chillán",address:"18 de Septiembre #590",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:30–17:30",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:19,lat:-36.5912,lon:-72.1123,name:"Punto Verde JV Los Laureles",address:"Villa Los Laureles",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Los Laureles"},
+  {id:20,lat:-36.5934,lon:-72.1145,name:"Punto Verde JV Los Álamos",address:"Villa Los Álamos",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Los Álamos"},
+  {id:21,lat:-36.6145,lon:-72.1198,name:"Punto Verde JV La Victoria",address:"Villa La Victoria",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV La Victoria"},
+  {id:22,lat:-36.6023,lon:-72.1167,name:"Punto Verde JV Villa Don Martín",address:"Villa Don Martín",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Villa Don Martín"},
+  {id:23,lat:-36.5956,lon:-72.1134,name:"JV Brisas Bicentenario",address:"Villa Brisas del Bicentenario",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Brisas del Bicentenario"},
+  {id:24,lat:-36.6089,lon:-72.0867,name:"Punto Verde JV Oriente Futuro",address:"Sector Oriente",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Oriente Futuro"},
+  {id:25,lat:-36.5834,lon:-72.1012,name:"Campana Vidrio Sarita Gajardo 1",address:"La Candelaria #33",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:26,lat:-36.5812,lon:-72.0989,name:"Campana Vidrio Sarita Gajardo 2",address:"La Pampa #581",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:27,lat:-36.5845,lon:-72.0998,name:"Campana Vidrio Sarita Gajardo 3",address:"La Candelaria #1516",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:28,lat:-36.6123,lon:-72.1045,name:"Campana Vidrio Estadio ANFA",address:"San Ignacio esq. Turquesa",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:29,lat:-36.6234,lon:-72.0812,name:"Campana Vidrio Río Viejo",address:"Río Viejo, Chillán",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:30,lat:-36.6312,lon:-72.0923,name:"Campana Vidrio Paseo Aragón",address:"Sierra de la Peña #763",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:31,lat:-36.6389,lon:-72.1156,name:"Campana Vidrio Población Purén",address:"Calle 6 Oriente esq. Central",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:32,lat:-36.6478,lon:-72.1234,name:"Campana Vidrio Chillancito",address:"Pasaje Nueve #168, Coihueco",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:33,lat:-36.5956,lon:-72.0812,name:"Campana Vidrio Villa Barcelona",address:"Río Segre #2302",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:34,lat:-36.6089,lon:-72.1067,name:"Campana Vidrio Ultraestación",address:"Ejército de Chile #130",materials:["Vidrio"],hours:"24 horas",type:"reciclador",actor:"ReSimple"},
+  {id:35,lat:-36.6067,lon:-72.1033,name:"Recolección Puerta a Puerta ReSimple",address:"+30.000 hogares Chillán",materials:["Plástico","Papel","Cartón","Latas","Vidrio","Tetrapack"],hours:"Según calendario ReSimple",type:"empresa",actor:"ReSimple"},
+  {id:36,lat:-36.6512,lon:-72.4123,name:"Punto Verde Posta de Cato",address:"Localidad de Cato, Chillán Rural",materials:["Papel","Cartón","Latas","Pilas","Plástico"],hours:"Lun–Vie 8:00–17:00",type:"institución",actor:"Posta Rural de Cato"},
+  {id:37,lat:-36.6089,lon:-72.1056,name:"Punto Verde Jardín San José",address:"Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Jardín Infantil San José"},
+  {id:38,lat:-36.6078,lon:-72.1045,name:"Punto Verde Escuela Fröebel",address:"Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Escuela Parvularia Federico Fröebel"},
+  {id:39,lat:-36.6123,lon:-72.1078,name:"Punto Verde Cecosf Doña Isabel",address:"Chillán",materials:["Papel","Cartón","Latas","Pilas","Plástico"],hours:"Lun–Vie 8:00–17:00",type:"institución",actor:"Cecosf Doña Isabel"},
+  {id:40,lat:-36.6067,lon:-72.1033,name:"Punto Limpio Móvil Municipal",address:"Recorre distintos sectores",materials:["Plástico","Papel","Cartón","Latas","Aceite"],hours:"Operaciones itinerantes",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:41,lat:-36.6145,lon:-72.1078,name:"Punto Verde JV 20 de Agosto",address:"Av. España con P. Trece Oriente",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV 20 de Agosto"},
+  {id:42,lat:-36.6198,lon:-72.0889,name:"Punto Verde JV Villa Las Américas",address:"Sector Villa Las Américas",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Villa Las Américas"},
+  {id:43,lat:-36.6234,lon:-72.1123,name:"Punto Verde JV Villa Los Andes",address:"Sector Villa Los Andes",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Villa Los Andes"},
+  {id:44,lat:-36.6156,lon:-72.0956,name:"Punto Verde JV Barrio Las Delicias",address:"Av. Las Torres con El Olivar",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV Barrio Las Delicias"},
+  {id:45,lat:-36.6089,lon:-72.0934,name:"Punto Verde Av. Libertad Oriente",address:"Av. Libertad Oriente con San Pablo",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:46,lat:-36.6112,lon:-72.0923,name:"Punto Verde Río Changaral",address:"Río Changaral con Av. Las Torres",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:47,lat:-36.6134,lon:-72.0912,name:"Punto Verde Estero El Salto",address:"Estero El Salto con Av. Las Torres",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:48,lat:-36.6245,lon:-72.1134,name:"Punto Verde JV N°7 Villa Los Andes",address:"Sector Norte, Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Dom 8:00–20:00",type:"municipal",actor:"JV N°7 Villa Los Andes"},
+  {id:49,lat:-36.6078,lon:-72.1056,name:"Punto Verde Jardín Mi Casita",address:"Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Jardín Infantil Mi Casita"},
+  {id:50,lat:-36.6067,lon:-72.1067,name:"Punto Verde Jardín El Caracol",address:"Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Jardín Infantil El Caracol"},
+  {id:51,lat:-36.6098,lon:-72.1045,name:"Punto Verde Escuela El Libertador",address:"Chillán",materials:["Papel","Cartón","Latas","Plástico"],hours:"Lun–Vie 8:00–16:00",type:"institución",actor:"Escuela El Libertador"},
+  {id:52,lat:-36.6156,lon:-72.1023,name:"Contenedor Pilas Sodimac",address:"Av. Ecuador #599",materials:["Pilas"],hours:"Según horario tienda",type:"empresa",actor:"Homecenter Sodimac"},
+  {id:53,lat:-36.6067,lon:-72.1034,name:"Contenedor Pilas Municipalidad",address:"18 de Septiembre #510",materials:["Pilas"],hours:"Lun–Vie 8:00–14:00",type:"municipal",actor:"Municipalidad de Chillán"},
+  {id:54,lat:-36.6023,lon:-72.0912,name:"Contenedor Pilas Líder Express",address:"Av. Paul Harris #1155",materials:["Pilas"],hours:"Según horario tienda",type:"empresa",actor:"Líder Express"},
+  {id:55,lat:-36.6512,lon:-72.4123,name:"Contenedor Pilas Cesfam Quinchamalí",address:"Quinchamalí",materials:["Pilas"],hours:"Lun–Vie 8:00–17:00",type:"institución",actor:"Cesfam Quinchamalí"},
+  {id:56,lat:-36.5923,lon:-72.0934,name:"Contenedor Pilas Cesfam Isabel Riquelme",address:"Los Batallones #1573",materials:["Pilas"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Isabel Riquelme"},
+  {id:57,lat:-36.7234,lon:-72.1456,name:"Contenedor Pilas U. Adventista",address:"Camino a Las Mariposas km. 12",materials:["Pilas"],hours:"Lun–Vie 8:00–18:00",type:"institución",actor:"Universidad Adventista"},
+  {id:58,lat:-36.6067,lon:-72.1023,name:"Contenedor Pilas Grez y Ulloa",address:"Arauco #226",materials:["Pilas"],hours:"Lun–Vie 9:00–18:00",type:"empresa",actor:"Grez y Ulloa"},
+  {id:59,lat:-36.6089,lon:-72.1034,name:"Contenedor Pilas Palacio de las Pilas",address:"Maipón #719",materials:["Pilas"],hours:"Lun–Sáb 9:00–19:00",type:"empresa",actor:"Palacio de las Pilas"},
+  {id:60,lat:-36.6145,lon:-72.1078,name:"Contenedor Pilas Cesfam Ultraestación",address:"Av. Ruiz de Gamboa s/n",materials:["Pilas"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Ultraestación"},
+  {id:61,lat:-36.6078,lon:-72.1034,name:"Contenedor Pilas Electro Chillán",address:"Arauco #887",materials:["Pilas"],hours:"Lun–Sáb 9:00–19:00",type:"empresa",actor:"Electro Chillán"},
+  {id:62,lat:-36.6134,lon:-72.0889,name:"Contenedor Pilas Cesfam Sol de Oriente",address:"Nueva Oriente s/n",materials:["Pilas"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Sol de Oriente"},
+  {id:63,lat:-36.6176,lon:-72.1198,name:"Contenedor Pilas Cesfam Los Volcanes",address:"Los Cóndores #155",materials:["Pilas"],hours:"Lun–Vie 8:00–17:30",type:"institución",actor:"Cesfam Los Volcanes"},
+  {id:64,lat:-36.6278,lon:-72.0867,name:"Contenedor Pilas Acuenta",address:"Av. Los Puelches #1691",materials:["Pilas"],hours:"Según horario tienda",type:"empresa",actor:"Superbodega Acuenta"},
+];
+
+const LOGROS=[{i:"🌱",t:"Primer Paso",r:1,c:"#10b981"},{i:"♻️",t:"Novato",r:5,c:"#3b82f6"},{i:"🌿",t:"Amigo del Planeta",r:10,c:"#15803d"},{i:"⭐",t:"Eco Héroe",r:25,c:"#f59e0b"},{i:"🏆",t:"Guardián de Chillán",r:50,c:"#14532d"},{i:"🌍",t:"Campeón Circular",r:100,c:"#7c3aed"}];
+const FAQS=[
+  {q:"¿Diferencia entre economía circular y lineal?",a:"La economía lineal sigue extraer → producir → usar → botar. La circular elimina el botar: los materiales vuelven al ciclo mediante reciclaje o reutilización."},
+  {q:"¿Por qué es importante reciclar en Chillán?",a:"Reciclar localmente reduce la basura en rellenos sanitarios, disminuye la contaminación de suelos y aguas, genera empleo para recicladores de base y fomenta una cultura ambiental."},
+  {q:"¿Cómo se relaciona el reciclaje con el consumo sostenible?",a:"El consumo sostenible implica elegir productos duraderos y reciclables. Reciclar es el último paso — antes está reducir y reutilizar. Las 3R construyen un sistema más sustentable."},
+  {q:"¿Qué impacto tiene la gestión de residuos en los ecosistemas?",a:"Una mala gestión genera microplásticos en ríos y mares, contamina napas subterráneas y destruye hábitats. En Chile la Cordillera y la costa son muy vulnerables. El reciclaje protege la biodiversidad."},
+];
+
+let state={tab:"puntos",gps:null,gpsLoading:false,search:"",mf:"",sel:null,osm:[],cityName:"",cityIn:"",searching:false,calc:{Papel:"",Carton:"",Plastico:"",Vidrio:"",Latas:""},calcRes:null,trips:0,hist:[],sub:"modelo",openQ:null};
+try{state.trips=parseInt(localStorage.getItem("rc_t")||"0");state.hist=JSON.parse(localStorage.getItem("rc_h")||"[]");}catch(e){}
+
+const allMats=[...new Set(PUNTOS.flatMap(p=>p.materials))];
+
+function distKm(a,b,c,d){const R=6371,dLat=(c-a)*Math.PI/180,dLon=(d-b)*Math.PI/180,x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function fmt(d){return d<1?`${(d*1000).toFixed(0)} m`:`${d.toFixed(1)} km`;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function getGPS(){
+  if(!navigator.geolocation){alert("Abre esta página en Safari para usar el GPS.");return;}
+  state.gpsLoading=true;
+  document.getElementById("gps-btn").textContent="⏳ Obteniendo GPS...";
+  navigator.geolocation.getCurrentPosition(
+    p=>{state.gps={lat:p.coords.latitude,lon:p.coords.longitude};state.gpsLoading=false;updateGpsBtn();render();},
+    err=>{const m={1:"Permiso denegado. Ve a Ajustes > Safari > Ubicación > Permitir.",2:"GPS no disponible. Sal al exterior.",3:"Tiempo agotado. Intenta de nuevo."};alert(m[err.code]||"Error GPS.");state.gpsLoading=false;updateGpsBtn();},
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+  );
+}
+function updateGpsBtn(){
+  const b=document.getElementById("gps-btn");
+  if(state.gpsLoading){b.textContent="⏳ Obteniendo GPS...";b.className="gps-btn";}
+  else if(state.gps){b.textContent="✅ GPS activo — distancias exactas";b.className="gps-btn on";}
+  else{b.textContent="📍 Activar GPS para distancias exactas";b.className="gps-btn";}
+}
+
+function setTab(t){
+  state.tab=t;state.sel=null;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("on"));
+  document.getElementById("tb-"+t).classList.add("on");
+  const icons={puntos:"♻️",buscar:"🌍",calcular:"🧮",logros:"🏆",aprende:"📚"};
+  const titles={puntos:"Puntos de Reciclaje",buscar:"Buscar en Chile",calcular:"Calculadora de Impacto",logros:"Mis Logros",aprende:"Aprende"};
+  const subs={puntos:"64 puntos verificados · Chillán",buscar:"Encuentra puntos en toda Chile",calcular:"¿Cuánto ayudas al planeta?",logros:"Se guardan aunque cierres la app",aprende:"Modelo Circular · Reflexión · Impacto"};
+  document.getElementById("h-icon").textContent=icons[t];
+  document.getElementById("h-title").textContent=titles[t];
+  document.getElementById("h-sub").textContent=subs[t];
+  document.getElementById("gps-btn").style.display=t==="puntos"?"inline-flex":"none";
+  document.getElementById("screen").scrollTop=0;
+  render();
+}
+
+function getPts(){
+  const base=state.cityName&&state.osm.length?state.osm:PUNTOS;
+  return base.map(p=>({...p,d:state.gps&&p.lat&&p.lon?distKm(state.gps.lat,state.gps.lon,p.lat,p.lon):null}))
+    .filter(p=>p.name.toLowerCase().includes(state.search.toLowerCase())&&(!state.mf||p.materials.includes(state.mf)))
+    .sort((a,b)=>a.d!==null&&b.d!==null?a.d-b.d:a.d!==null?-1:b.d!==null?1:0);
+}
+
+function renderCard(p){
+  const tc=TC[p.type]||TC.municipal;
+  const leftColor=MC[p.materials[0]]||"#4ade80";
+  const isSel=state.sel&&state.sel.id===p.id;
+  return `<div class="card${isSel?" sel":""}" onclick="selectPt(${p.id})" style="border-left:5px solid ${leftColor}">
+    <div class="card-row">
+      <div style="flex:1">
+        <div class="badges">
+          <span class="badge" style="background:${tc.bg};color:${tc.c}">${tc.l}</span>
+          ${p.d!==null?`<span class="badge" style="background:#dcfce7;color:#166634">📍 ${fmt(p.d)}</span>`:""}
+        </div>
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="card-meta">📍 ${esc(p.address)}</div>
+        <div class="card-meta">⏰ ${esc(p.hours)}</div>
+        <div class="mats">${p.materials.slice(0,3).map(m=>`<span class="mat" style="background:${(MC[m]||"#16a34a")}22;color:${MC[m]||"#16a34a"}">${m}</span>`).join("")}${p.materials.length>3?`<span style="font-size:10px;color:#6b7280;align-self:center">+${p.materials.length-3}</span>`:""}</div>
+      </div>
+      <span style="font-size:24px;margin-left:8px">♻️</span>
+    </div>
+  </div>`;
+}
+
+function renderDetail(p){
+  return `<div class="detail">
+    <div class="card-row" style="align-items:flex-start">
+      <div style="flex:1">
+        ${p.d!==null?`<div class="det-dist">📍 ${fmt(p.d)} de tu ubicación</div>`:""}
+        <div class="det-name">${esc(p.name)}</div>
+        <div class="det-meta">📍 ${esc(p.address)}</div>
+        <div class="det-meta">⏰ ${esc(p.hours)}</div>
+        <div class="det-meta" style="opacity:.6">🏢 ${esc(p.actor||"")}</div>
+      </div>
+      <button class="close-btn" onclick="selectPt(${p.id})">✕</button>
+    </div>
+    <div class="det-mats">${p.materials.map(m=>`<span class="det-mat" style="background:${MC[m]||"#16a34a"}">${m}</span>`).join("")}</div>
+    <a class="maps-btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank">🗺️ Cómo llegar — Abrir Google Maps</a>
+  </div>`;
+}
+
+function selectPt(id){
+  const found=getPts().find(p=>p.id===id)||state.osm.find(p=>p.id===id)||PUNTOS.find(p=>p.id===id);
+  state.sel=state.sel&&state.sel.id===id?null:found;
+  render();
+}
+
+function renderPuntos(){
+  const pts=getPts();
+  return `<div class="pad">
+    <input class="search" placeholder="🔍 Buscar punto o dirección..." value="${esc(state.search)}" oninput="state.search=this.value;render()" />
+    <div class="chips">
+      <button class="chip${!state.mf?" on":""}" onclick="state.mf='';render()">Todos</button>
+      ${allMats.map(m=>`<button class="chip${state.mf===m?" on":""}" onclick="state.mf='${m}';render()">${m}</button>`).join("")}
+    </div>
+    <div class="label">${pts.length} puntos${state.gps?" · ordenados por distancia":""}</div>
+    ${state.sel?renderDetail(state.sel):""}
+    ${pts.map(renderCard).join("")}
+  </div>`;
+}
+
+function renderBuscar(){
+  return `<div class="pad">
+    <div class="city-panel">
+      <div class="city-label">🌍 Buscar puntos en cualquier ciudad de Chile</div>
+      <div class="city-input-row">
+        <input class="city-input" placeholder="Ej: Concepción, Temuco..." value="${esc(state.cityIn)}" oninput="state.cityIn=this.value" onkeydown="if(event.key==='Enter')searchCity()"/>
+        <button class="city-search-btn" onclick="searchCity()">${state.searching?"⏳":"🔍"}</button>
+      </div>
+      <div class="quick-cities">
+        ${["Chillán","Concepción","Santiago","Temuco","Valparaíso","La Serena","Antofagasta","Puerto Montt","Iquique","Rancagua"].map(c=>`<button class="qcity" onclick="state.cityIn='${c}';searchCity('${c}')">${c}</button>`).join("")}
+      </div>
+    </div>
+    ${state.cityName&&state.osm.length?`
+      <div class="label">📍 ${state.osm.length} puntos en ${esc(state.cityName)} · OpenStreetMap</div>
+      ${state.osm.map(p=>`<div class="osm-card">
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="card-meta">📍 ${esc(p.address)}</div>
+        <div class="card-meta" style="margin-bottom:10px">⏰ ${esc(p.hours)}</div>
+        <a class="maps-btn" style="display:inline-flex;font-size:12px;padding:8px 13px;border-radius:10px;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank">🗺️ Cómo llegar</a>
+      </div>`).join("")}
+    `:""}
+    ${state.cityName&&state.osm.length===0&&!state.searching?`<div class="no-results"><div style="font-size:36px;margin-bottom:8px">😔</div>Sin puntos en ${esc(state.cityName)} en OpenStreetMap</div>`:""}
+  </div>`;
+}
+
+async function searchCity(c){
+  const name=c||state.cityIn;if(!name)return;
+  state.searching=true;render();
+  try{
+    const gr=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name+", Chile")}&format=json&limit=1`);
+    const gd=await gr.json();
+    if(!gd.length){alert("Ciudad no encontrada");state.searching=false;render();return;}
+    const{lat,lon}=gd[0];state.cityName=name;
+    const q=`[out:json][timeout:25];(node["amenity"="recycling"](around:10000,${lat},${lon}););out body;`;
+    const or=await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(q)}`);
+    const od=await or.json();
+    state.osm=(od.elements||[]).filter(e=>e.lat&&e.lon).map((e,i)=>({
+      id:"o"+i,lat:e.lat,lon:e.lon,
+      name:e.tags?.name||e.tags?.operator||"Punto de Reciclaje",
+      address:[e.tags?.["addr:street"],e.tags?.["addr:housenumber"]].filter(Boolean).join(" ")||`${e.lat.toFixed(4)}, ${e.lon.toFixed(4)}`,
+      materials:["Reciclaje general"],hours:e.tags?.opening_hours||"24 horas / Consultar",type:"municipal",actor:"OpenStreetMap"
+    }));
+    if(!state.gps)state.gps={lat:parseFloat(lat),lon:parseFloat(lon)};
+  }catch(e){alert("Error de conexión");}
+  state.searching=false;render();
+}
+
+function renderCalcular(){
+  const items=[["Papel","📰"],["Carton","📦"],["Plastico","🍶"],["Vidrio","🍾"],["Latas","🥫"]];
+  const labels={Papel:"Papel",Carton:"Cartón",Plastico:"Plástico",Vidrio:"Vidrio",Latas:"Latas"};
+  return `<div class="pad">
+    <div class="section">
+      <div class="sec-title">Ingresa cuánto has reciclado (kg)</div>
+      ${items.map(([k,ic])=>`<div class="kg-row">
+        <span style="font-size:22px;width:28px">${ic}</span>
+        <span style="flex:1;font-size:13px;font-weight:700;color:#0d2b1a">${labels[k]}</span>
+        <input class="kg-input" type="number" min="0" placeholder="0" value="${state.calc[k]}" oninput="state.calc['${k}']=this.value"/>
+      </div>`).join("")}
+      <button class="btn-primary" onclick="calcImpact()">🧮 Calcular mi impacto ambiental</button>
+    </div>
+    ${state.calcRes?`<div class="section">
+      <div class="sec-title" style="text-align:center">🌍 Tu impacto en el planeta</div>
+      ${[{i:"💧",v:`${state.calcRes.agua} litros`,l:"de agua ahorrada",c:"#0891b2"},{i:"🌫️",v:`${state.calcRes.co2} kg`,l:"de CO₂ evitado",c:"#6b7280"},{i:"🌳",v:`${state.calcRes.arb} árboles`,l:"equivalentes salvados",c:"#16a34a"}].map(r=>`<div class="impact-row" style="border-left-color:${r.c}"><span style="font-size:26px">${r.i}</span><div><div style="font-size:20px;font-weight:900;color:${r.c}">${r.v}</div><div style="font-size:11px;color:#6b7280">${r.l}</div></div></div>`).join("")}
+      <button onclick="state.calcRes=null;render()" style="width:100%;background:#f0fdf4;color:#052e16;border:2px solid #bbf7d0;border-radius:12px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px;font-family:inherit">🔄 Calcular de nuevo</button>
+    </div>`:""}
+  </div>`;
+}
+
+function calcImpact(){
+  const f={Papel:{a:17,c:.9},Carton:{a:12,c:.7},Plastico:{a:8,c:1.8},Vidrio:{a:2,c:.3},Latas:{a:20,c:9}};
+  const agua=Object.entries(state.calc).reduce((s,[k,v])=>s+(parseFloat(v)||0)*(f[k]?.a||0),0);
+  const co2=Object.entries(state.calc).reduce((s,[k,v])=>s+(parseFloat(v)||0)*(f[k]?.c||0),0);
+  state.calcRes={agua:agua.toFixed(0),co2:co2.toFixed(1),arb:(co2/21).toFixed(1)};
+  render();
+}
+
+function addTrip(mat){
+  state.trips++;
+  state.hist=[{mat,date:new Date().toLocaleDateString("es-CL"),time:new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})},...state.hist];
+  try{localStorage.setItem("rc_t",state.trips);localStorage.setItem("rc_h",JSON.stringify(state.hist));}catch(e){}
+  const sig=LOGROS.find(l=>state.trips===l.r);
+  if(sig)setTimeout(()=>alert(`🎉 ¡Logro desbloqueado!\n${sig.i} ${sig.t}`),100);
+  render();
+}
+
+function renderLogros(){
+  const sig=LOGROS.find(l=>state.trips<l.r);
+  return `<div class="pad">
+    <div class="section" style="text-align:center">
+      <div class="trips-circle"><span class="trips-num">${state.trips}</span></div>
+      <div style="font-size:13px;color:#6b7280;font-weight:700">viajes de reciclaje registrados</div>
+      ${sig?`<div style="margin-top:12px"><div style="font-size:11px;color:#6b7280;margin-bottom:6px">Próximo: ${sig.i} ${sig.t} — faltan ${sig.r-state.trips}</div><div class="progress-bar"><div class="progress-fill" style="width:${Math.min((state.trips/sig.r)*100,100)}%"></div></div></div>`:""}
+    </div>
+    <div class="sec-title" style="margin-bottom:9px">♻️ ¿Qué reciclaste hoy?</div>
+    <div class="trip-btns">
+      ${["📰 Papel","📦 Cartón","🍶 Plástico","🍾 Vidrio","🥫 Lata","🔋 Pilas","🍳 Aceite","👚 Ropa"].map(m=>`<button class="trip-btn" onclick="addTrip('${m}')">${m}</button>`).join("")}
+    </div>
+    <div class="sec-title" style="margin-bottom:9px">🏅 Insignias</div>
+    <div class="logros-grid">
+      ${LOGROS.map(l=>{const ok=state.trips>=l.r;return`<div class="logro-card" style="opacity:${ok?1:.35}"><div style="font-size:28px;margin-bottom:3px">${l.i}</div><div style="font-size:10px;font-weight:800;color:${ok?l.c:"#6b7280"};line-height:1.2">${l.t}</div>${!ok?`<div style="font-size:9px;color:#9ca3af;margin-top:2px">${l.r} viajes</div>`:""}</div>`;}).join("")}
+    </div>
+    ${state.hist.length?`<div class="section"><div class="sec-title">📋 Historial (${state.hist.length})</div>${state.hist.slice(0,12).map((h,i)=>`<div class="hist-row" style="${i===Math.min(state.hist.length,12)-1?"border-bottom:none":""}"><span style="font-size:13px;font-weight:600;color:#0d2b1a">${esc(h.mat)}</span><span style="font-size:11px;color:#6b7280">${h.date} · ${h.time}</span></div>`).join("")}</div>`:""}
+    ${state.trips>0?`<button class="reset-btn" onclick="if(confirm('¿Resetear todos tus logros?')){state.trips=0;state.hist=[];try{localStorage.removeItem('rc_t');localStorage.removeItem('rc_h');}catch(e){}render()}">🗑️ Resetear logros</button>`:""}
+  </div>`;
+}
+
+function renderAprende(){
+  return `<div class="pad">
+    <div class="sub-tabs">
+      <button class="sub-tab${state.sub==="modelo"?" on":""}" onclick="state.sub='modelo';render()">🔄 Modelo</button>
+      <button class="sub-tab${state.sub==="reflexion"?" on":""}" onclick="state.sub='reflexion';render()">🌿 Reflexión</button>
+      <button class="sub-tab${state.sub==="impacto"?" on":""}" onclick="state.sub='impacto';render()">🌍 Impacto</button>
+    </div>
+    ${state.sub==="modelo"?`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div class="linear-card" style="background:#fef2f2;border-left-color:#ef4444">
+          <div style="font-weight:900;margin-bottom:7px;font-size:13px">❌ Lineal</div>
+          ${["1. Extraer recursos","2. Producir el bien","3. Usar el producto","4. ⛔ Botar"].map(t=>`<div style="font-size:11px;color:#7f1d1d;line-height:1.8">${t}</div>`).join("")}
+        </div>
+        <div class="linear-card" style="background:#f0fdf4;border-left-color:#16a34a">
+          <div style="font-weight:900;margin-bottom:7px;font-size:13px">✅ Circular</div>
+          ${["1. Diseñar para durar","2. Usar responsablemente","3. Reparar y reutilizar","4. ♻️ Reciclar"].map(t=>`<div style="font-size:11px;color:#14532d;line-height:1.8">${t}</div>`).join("")}
+        </div>
+      </div>
+      <div class="section">
+        <div class="sec-title">Las 3R</div>
+        ${[{i:"⬇️",t:"REDUCIR",c:"#15803d",d:"Consumir menos y mejor."},{i:"🔁",t:"REUTILIZAR",c:"#0891b2",d:"Dar segunda vida antes de desechar."},{i:"♻️",t:"RECICLAR",c:"#7c3aed",d:"Transformar residuos en nuevos materiales."}].map(r=>`<div class="rr-card"><span style="font-size:24px">${r.i}</span><div><div style="font-weight:900;color:${r.c};font-size:12px;letter-spacing:.5px">${r.t}</div><div style="font-size:11px;color:#6b7280;margin-top:2px">${r.d}</div></div></div>`).join("")}
+      </div>
+      <div class="section">
+        <div class="sec-title">🇨🇱 Impacto en Chile</div>
+        ${[{i:"💧",t:"Recursos Hídricos",d:"Reciclar reduce el agua necesaria para producir materiales nuevos."},{i:"⚡",t:"Eficiencia Energética",d:"El aluminio reciclado usa 95% menos energía."},{i:"🌿",t:"Conservación",d:"Protege ecosistemas como la Cordillera y la Patagonia."},{i:"🏭",t:"Emisiones CO₂",d:"Reduce emisiones al disminuir la producción industrial."}].map(r=>`<div class="rr-card"><span style="font-size:22px">${r.i}</span><div><div style="font-weight:700;color:#052e16;font-size:12px">${r.t}</div><div style="font-size:11px;color:#6b7280;margin-top:1px">${r.d}</div></div></div>`).join("")}
+      </div>
+    `:""}
+    ${state.sub==="reflexion"?FAQS.map((f,i)=>`<div class="faq-card" onclick="state.openQ=state.openQ===i?null:${i};render()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="faq-q">${esc(f.q)}</div>
+        <span style="color:#052e16;font-size:18px;flex-shrink:0">${state.openQ===i?"▲":"▼"}</span>
+      </div>
+      ${state.openQ===i?`<div class="faq-a">${esc(f.a)}</div>`:""}
+    </div>`).join(""):""}
+    ${state.sub==="impacto"?["Facilita el acceso a 64 puntos verificados de reciclaje en Chillán","Permite buscar puntos en todas las ciudades de Chile vía OpenStreetMap","Conecta vecinos con recicladores de base y ReSimple","Educa sobre la diferencia entre economía circular y lineal","Fomenta hábitos sostenibles en jóvenes como agentes de cambio","Reduce la basura en rellenos sanitarios de la Región de Ñuble"].map(t=>`<div style="display:flex;gap:10px;align-items:flex-start;background:white;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(5,46,26,.06)"><div class="impact-check">✓</div><span style="font-size:12px;color:#374151;line-height:1.6">${esc(t)}</span></div>`).join(""):""}
+  </div>`;
+}
+
+function render(){
+  const s=document.getElementById("screen");
+  if(state.tab==="puntos")s.innerHTML=renderPuntos();
+  else if(state.tab==="buscar")s.innerHTML=renderBuscar();
+  else if(state.tab==="calcular")s.innerHTML=renderCalcular();
+  else if(state.tab==="logros")s.innerHTML=renderLogros();
+  else if(state.tab==="aprende")s.innerHTML=renderAprende();
+}
+
+render();
+</script>
+</body>
+</html>
